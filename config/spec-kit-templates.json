@@ -1,0 +1,212 @@
+{
+  "templates": [
+    {
+      "name": "sim-mcp-server",
+      "description": "Template for creating SIM.ai MCP servers",
+      "category": "automation",
+      "files": [
+        {
+          "path": "src/mcp-server.ts",
+          "template": "mcp-server-template.ts"
+        },
+        {
+          "path": "src/sim-client.ts", 
+          "template": "sim-client-template.ts"
+        },
+        {
+          "path": "package.json",
+          "template": "mcp-package-template.json"
+        }
+      ],
+      "variables": [
+        {
+          "name": "serverName",
+          "description": "Name of the MCP server",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "simApiUrl",
+          "description": "SIM.ai API URL",
+          "type": "string", 
+          "default": "https://api.sim.ai"
+        }
+      ]
+    },
+    {
+      "name": "workflow-transformation",
+      "description": "Template for workflow transformation projects",
+      "category": "transformation",
+      "files": [
+        {
+          "path": "src/transformer.ts",
+          "template": "transformer-template.ts"
+        },
+        {
+          "path": "src/parsers/",
+          "template": "parsers-directory-template"
+        },
+        {
+          "path": "tests/transformation.test.ts",
+          "template": "transformation-test-template.ts"
+        }
+      ],
+      "variables": [
+        {
+          "name": "sourcePlatform",
+          "description": "Source automation platform",
+          "type": "enum",
+          "options": ["n8n", "zapier", "power-automate"],
+          "required": true
+        },
+        {
+          "name": "targetPlatform", 
+          "description": "Target automation platform",
+          "type": "enum",
+          "options": ["sim", "n8n", "zapier"],
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "automation-consultant",
+      "description": "Template for automation consulting agents",
+      "category": "consulting",
+      "files": [
+        {
+          "path": "src/consultant.ts",
+          "template": "consultant-template.ts"
+        },
+        {
+          "path": "src/knowledge-base.ts",
+          "template": "knowledge-base-template.ts"
+        },
+        {
+          "path": "config/consulting-domains.json",
+          "template": "consulting-domains-template.json"
+        }
+      ],
+      "variables": [
+        {
+          "name": "consultingDomain",
+          "description": "Primary consulting domain",
+          "type": "enum", 
+          "options": ["architecture", "security", "performance", "business-process"],
+          "required": true
+        },
+        {
+          "name": "expertiseLevel",
+          "description": "Level of expertise to provide",
+          "type": "enum",
+          "options": ["basic", "intermediate", "advanced", "phd-level"],
+          "default": "advanced"
+        }
+      ]
+    },
+    {
+      "name": "multi-agent-orchestration",
+      "description": "Template for multi-agent automation systems",
+      "category": "orchestration",
+      "files": [
+        {
+          "path": "src/orchestrator.ts",
+          "template": "orchestrator-template.ts"
+        },
+        {
+          "path": "src/agents/",
+          "template": "agents-directory-template"
+        },
+        {
+          "path": "config/agent-workflows.json",
+          "template": "agent-workflows-template.json"
+        }
+      ],
+      "variables": [
+        {
+          "name": "orchestrationPattern",
+          "description": "Agent orchestration pattern",
+          "type": "enum",
+          "options": ["sequential", "parallel", "conditional", "loop"],
+          "required": true
+        },
+        {
+          "name": "agentCount",
+          "description": "Number of specialized agents",
+          "type": "number",
+          "min": 2,
+          "max": 10,
+          "default": 4
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "sdd-automation-project",
+      "description": "Complete SDD workflow for automation projects",
+      "steps": [
+        {
+          "command": "/specify",
+          "description": "Generate project specification from requirements",
+          "template": "automation-project-spec-template.md"
+        },
+        {
+          "command": "/plan",
+          "description": "Create technical implementation plan",
+          "template": "automation-project-plan-template.md"
+        },
+        {
+          "command": "/tasks",
+          "description": "Break down into executable tasks",
+          "template": "automation-project-tasks-template.md"
+        },
+        {
+          "command": "/implement",
+          "description": "AI-guided implementation with validation",
+          "template": "automation-project-implement-template.md"
+        }
+      ]
+    },
+    {
+      "name": "workflow-migration",
+      "description": "SDD workflow for platform migration projects",
+      "steps": [
+        {
+          "command": "/specify",
+          "description": "Specify migration requirements and constraints",
+          "template": "migration-spec-template.md"
+        },
+        {
+          "command": "/plan", 
+          "description": "Plan migration strategy and approach",
+          "template": "migration-plan-template.md"
+        },
+        {
+          "command": "/tasks",
+          "description": "Create migration task breakdown",
+          "template": "migration-tasks-template.md"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "spec_requirements": [
+      "Clear problem statement",
+      "Defined success criteria", 
+      "Identified constraints",
+      "Stakeholder analysis"
+    ],
+    "plan_requirements": [
+      "Technology stack selection",
+      "Architecture decisions",
+      "Integration points",
+      "Risk assessment"
+    ],
+    "task_requirements": [
+      "Actionable task descriptions",
+      "Clear acceptance criteria",
+      "Dependency identification",
+      "Effort estimation"
+    ]
+  }
+}

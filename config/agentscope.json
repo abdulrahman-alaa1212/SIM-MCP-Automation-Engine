@@ -1,0 +1,87 @@
+{
+  "models": [
+    {
+      "model_type": "dashscope_chat",
+      "config_name": "qwen-max",
+      "model_name": "qwen-max",
+      "api_key": "${DASHSCOPE_API_KEY}",
+      "generate_args": {
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "max_tokens": 2000,
+        "stream": true
+      }
+    },
+    {
+      "model_type": "dashscope_chat", 
+      "config_name": "qwen-plus",
+      "model_name": "qwen-plus",
+      "api_key": "${DASHSCOPE_API_KEY}",
+      "generate_args": {
+        "temperature": 0.5,
+        "top_p": 0.8,
+        "max_tokens": 4000,
+        "stream": false
+      }
+    },
+    {
+      "model_type": "dashscope_chat",
+      "config_name": "qwen-turbo", 
+      "model_name": "qwen-turbo",
+      "api_key": "${DASHSCOPE_API_KEY}",
+      "generate_args": {
+        "temperature": 0.3,
+        "top_p": 0.7,
+        "max_tokens": 1500,
+        "stream": true
+      }
+    }
+  ],
+  "agents": [
+    {
+      "name": "ArchitectureConsultant",
+      "model_config_name": "qwen-max",
+      "system_prompt": "You are an expert automation architecture consultant. Analyze workflows and provide architectural recommendations based on best practices.",
+      "max_retries": 3,
+      "retry_interval": 1.0
+    },
+    {
+      "name": "SecurityAssessment", 
+      "model_config_name": "qwen-plus",
+      "system_prompt": "You are a security expert specializing in automation workflows. Identify security vulnerabilities and provide remediation guidance.",
+      "max_retries": 3,
+      "retry_interval": 1.0
+    },
+    {
+      "name": "PerformanceOptimizer",
+      "model_config_name": "qwen-plus", 
+      "system_prompt": "You are a performance optimization expert. Analyze workflows for bottlenecks and suggest performance improvements.",
+      "max_retries": 3,
+      "retry_interval": 1.0
+    },
+    {
+      "name": "BusinessProcessAnalyst",
+      "model_config_name": "qwen-turbo",
+      "system_prompt": "You are a business process analyst. Extract and analyze business logic from technical workflow implementations.",
+      "max_retries": 2,
+      "retry_interval": 0.5
+    }
+  ],
+  "logging": {
+    "level": "INFO",
+    "file": "./logs/agentscope.log",
+    "max_file_size": "10MB",
+    "backup_count": 5
+  },
+  "runtime": {
+    "max_pool_size": 10,
+    "timeout": 300,
+    "enable_tracing": true,
+    "trace_file": "./logs/agentscope_trace.log"
+  },
+  "memory": {
+    "type": "temporary",
+    "max_size": 1000,
+    "cleanup_interval": 3600
+  }
+}

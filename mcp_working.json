@@ -1,0 +1,55 @@
+{
+  "mcpServers": {
+    "sequential-thinking": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ]
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@latest"
+      ]
+    },
+    "exa": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "exa-mcp-server"
+      ],
+      "env": {
+        "EXA_API_KEY": "your-exa-api-key-here"
+      }
+    },
+    "AgentScope-Server": {
+      "command": "python",
+      "args": [
+        "C:\\Users\\hp\\agentscope_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "C:\\Users\\hp"
+      }
+    },
+    "QwenCode-Server": {
+      "command": "python",
+      "args": [
+        "C:\\Users\\hp\\qwen_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "C:\\Users\\hp",
+        "AGENTSCOPE_CONFIG": "C:\\Users\\hp\\CLAUDE.md",
+        "PERSONAL_PREFERENCES": "C:\\Users\\hp\\.claude\\CLAUDE.md",
+        "QWEN_CONFIG": "C:\\Users\\hp\\.qwen\\QWEN.md"
+      }
+    }
+  }
+}
