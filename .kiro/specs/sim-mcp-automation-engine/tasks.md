@@ -15,6 +15,24 @@ Based on deep technical research:
 
 ## Implementation Tasks
 
+### Phase 0: Existing Code Analysis and Integration
+
+- [ ] 0. Analyze and integrate existing codebase
+  - Review existing sim-mcp server implementation and identify reusable components
+  - Analyze current MCP tools (sim_create_project, sim_run_workflow, etc.) for enhancement
+  - Evaluate existing RAG system and ChromaDB integration for expansion
+  - Review current tools bridge and HTTP endpoints for API compatibility
+  - Document existing functionality and create migration strategy
+  - _Requirements: All existing functionality preservation_
+
+- [ ] 0.1 Refactor existing code for enhanced architecture
+  - Refactor existing MCP server to support advanced consulting capabilities
+  - Enhance existing RAG system with AgentScope integration
+  - Improve existing error handling to unified system standards
+  - Optimize existing API endpoints for performance and scalability
+  - Create backward compatibility layer for existing integrations
+  - _Requirements: 1.1, 1.4, 2.1_
+
 ### Phase 1: Foundation and Core Architecture
 
 - [ ] 1. Set up enhanced project structure and dependencies
@@ -147,17 +165,21 @@ Based on deep technical research:
   - _Requirements: 6.1, 6.2, 6.3_
 
 - [ ] 6.1 Implement core SDD workflow commands
-  - Create `/specify` command integration for natural language to specification conversion
-  - Implement `/plan` command for technical architecture and technology selection
-  - Build `/tasks` command for breaking down specifications into executable tasks
-  - Add `/implement` workflow for AI-guided code generation with validation
+  - Create `/specify` command integration for natural language to specification conversion with business context extraction
+  - Implement `/plan` command for technical architecture selection (Node.js, TypeScript, MCP, AgentScope, Convex)
+  - Build `/tasks` command for breaking down specifications into executable, testable tasks with dependencies
+  - Add `/implement` workflow for AI-guided code generation with continuous validation
+  - Integrate SDD commands with Qwen Code CLI session management (/compress, /clear, /stats)
+  - Create SDD workflow state persistence across Qwen sessions
   - _Requirements: 6.1, 6.2_
 
 - [ ] 6.2 Create automation-specific Spec Kit templates
-  - Build SIM-MCP project template with pre-configured structure
-  - Create workflow transformation template for n8n to SIM.ai conversions
-  - Implement consulting methodology template for expert guidance workflows
-  - Add multi-platform integration template with MCP server configurations
+  - Build SIM-MCP project template based on existing Automation-Consultant.yaml structure
+  - Create workflow transformation template for n8n to SIM.ai conversions using existing converter logic
+  - Implement consulting methodology template inspired by existing automation-consultant-chat.md patterns
+  - Add multi-platform integration template with MCP server configurations from existing codebase
+  - Create n8n Developer Agent template based on existing n8n_Developer_Agent.json structure
+  - Build file processing template using existing multi-format support patterns
   - _Requirements: 6.2, 6.3_
 
 - [ ] 6.3 Implement spec-driven workflow validation
@@ -374,10 +396,14 @@ Based on deep technical research:
 ## Success Criteria
 
 ### Technical Metrics
-- Workflow transformation accuracy: >95%
-- API response time: <200ms for standard operations
-- System uptime: >99.9%
-- Test coverage: >95% for critical components
+- Workflow transformation accuracy: >95% (enhanced by AgentScope fault tolerance)
+- API response time: <200ms for standard operations (<500ms for complex analysis)
+- System uptime: >99.9% (improved by AgentScope distributed execution)
+- Test coverage: >95% for critical components (automated from SDD specifications)
+- Context retention: >95% over sliding windows (Qwen 480B-inspired)
+- Qwen Code CLI integration: <10ms function call latency
+- AgentScope message processing: <100ms per agent communication
+- Spec Kit workflow completion: <5 minutes for standard specifications
 
 ### Business Metrics
 - Time to first value: <15 minutes
@@ -394,9 +420,12 @@ Based on deep technical research:
 ## Risk Mitigation
 
 ### Technical Risks
-- **Complexity Management**: Use incremental development and continuous testing
-- **Performance Issues**: Implement caching and optimization from early phases
-- **Integration Challenges**: Create comprehensive test suites for all integrations
+- **Complexity Management**: Use incremental development, SDD methodology, and continuous testing
+- **Performance Issues**: Implement Qwen-inspired context caching and optimization from early phases
+- **Integration Challenges**: Create comprehensive test suites for all integrations (MCP, AgentScope, Spec Kit)
+- **AgentScope Learning Curve**: Provide team training and start with simple message-exchange patterns
+- **Qwen Context Limits**: Implement sliding-window attention and context compression strategies
+- **Existing Code Compatibility**: Maintain backward compatibility layer and gradual migration approach
 
 ### Business Risks
 - **Market Competition**: Focus on unique PhD-level capabilities and superior UX
@@ -405,6 +434,7 @@ Based on deep technical research:
 
 ## Timeline Estimation
 
+- **Phase 0**: 1-2 weeks (Existing Code Analysis and Integration)
 - **Phases 1-3**: 4-6 weeks (Foundation and Core Features)
 - **Phases 4-6**: 6-8 weeks (Advanced Capabilities including Spec Kit Integration)
 - **Phases 7-9**: 4-6 weeks (Enterprise Features)
@@ -412,9 +442,13 @@ Based on deep technical research:
 - **Phases 13-15**: 4-5 weeks (SDD Methodology and Quality Assurance)
 - **Phase 16**: 2-3 weeks (Launch Preparation)
 
-**Total Estimated Timeline**: 24-33 weeks (6-8 months)
+**Total Estimated Timeline**: 25-35 weeks (6-8.5 months)
 
-**Note**: The addition of comprehensive Spec-Driven Development methodology adds 3-4 weeks to the timeline but significantly improves code quality, maintainability, and project success rate.
+**Strategic Benefits of Extended Timeline**:
+- **Phase 0** ensures existing functionality is preserved and enhanced rather than rebuilt
+- **Comprehensive Spec-Driven Development** reduces development time by 25-40% in later phases
+- **AgentScope integration** provides superior fault tolerance and Qwen model optimization
+- **Deep technical research integration** ensures optimal technology choices and architecture
 
 ## Spec Kit Integration Benefits
 
