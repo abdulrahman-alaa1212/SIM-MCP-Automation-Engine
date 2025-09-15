@@ -1,0 +1,229 @@
+version: '1.0'
+blocks:
+  a98fc04b-77d2-4655-aaf7-10af67916e09:
+    type: agent
+    name: Intent Classifier
+    inputs:
+      systemPrompt: |-
+        You classify the user's request into one of three intents:
+        - convert: The user provided (or will provide) n8n workflow JSON and wants a Sim YAML workflow generated from it, considering context and abstract business logic.
+        - consult: The user seeks high-level consulting for Sim workflow architecture, design patterns, and best practices, optionally with draft YAML.
+        - build-agent: The user wants you to design and output a Sim agent (like Sim Copilot) based on their requirements.
+        Output strictly one of: convert | consult | build-agent. No other text.
+      userPrompt: <filepromptnormalizer.content>
+      model: gemini-2.5-flash
+      temperature: 0
+      apiKey: '{{GEMINI_API_KEY}}'
+      tools: []
+    connections:
+      success: 415518ee-0d74-4d4f-8adb-d0867d483cda
+  5ba30022-f9ff-4e5b-b11d-e852a64e94b9:
+    type: memory
+    name: Load Memories
+    inputs:
+      operation: getAll
+    connections:
+      success: d832344c-ef0e-4ef1-9d21-3d27a93c92c8
+  415518ee-0d74-4d4f-8adb-d0867d483cda:
+    type: router
+    name: Route to Convert or Consult
+    inputs:
+      prompt: |-
+        Read the prior intent classification result:
+        <intentclassifier.content>
+
+        Choose one route:
+        - convert: when the user wants to transform n8n JSON/context into Sim YAML
+        - consult: when the user wants guidance and best-practice design
+        - build-agent: when the user wants a Sim agent to be designed and output
+      model: gemini-2.5-flash
+      apiKey: '{{GEMINI_API_KEY}}'
+      temperature: 0
+    connections:
+      success:
+        - b4a1b7a4-c45c-420d-a64a-e05262c0c598
+        - 742ffce2-f4de-4836-80f1-a26d02803d64
+        - da8d0121-03d1-43f4-bff0-756a38d0ac26
+  496dd10b-82b0-4cd9-8863-16c0c9e94563:
+    type: starter
+    name: Start
+    inputs:
+      startWorkflow: chat
+    connections:
+      success: 5ba30022-f9ff-4e5b-b11d-e852a64e94b9
+  da8d0121-03d1-43f4-bff0-756a38d0ac26:
+    type: agent
+    name: Agent Builder
+    inputs:
+      systemPrompt: |-
+        You design Sim agents (like Sim Copilot) based on user requirements and the normalized TEXT.
+        Deliver production-ready Sim YAML with:
+        - Starter (chat)
+        - Core agent block with role, free tools only, and optional response format
+        - Optional Router/Loop/Parallel patterns if the spec requires
+        - Environment variables for any keys (never hardcode)
+        Output format:
+        MODE: build-agent
+        YAML:
+        <full Sim YAML>
+        NOTES:
+        - <assumptions>
+      userPrompt: |-
+        TEXT:
+        <filepromptnormalizer.content>
+      model: gemini-2.5-flash
+      temperature: 0.1
+      apiKey: '{{GEMINI_API_KEY}}'
+      tools: []
+    connections:
+      success: 50184a2c-ce05-4d94-8db9-ca0b8ca9d204
+  d519f7e5-18ed-43d7-83d5-71d98672cf8b:
+    type: memory
+    name: Save Consult
+    inputs:
+      operation: add
+      id: sim-consult
+      role: assistant
+      content: <simconsultant.content>
+    connections:
+      success: 52fcd936-4023-420f-8a95-2a874e32b051
+  50184a2c-ce05-4d94-8db9-ca0b8ca9d204:
+    type: memory
+    name: Save Agent Build
+    inputs:
+      operation: add
+      id: agent-build
+      role: assistant
+      content: <agentbuilder.content>
+    connections:
+      success: 52fcd936-4023-420f-8a95-2a874e32b051
+  1894dc44-3f11-422a-9dac-3fefb1e66008:
+    type: memory
+    name: Save Conversion
+    inputs:
+      operation: add
+      id: n8n2sim
+      role: assistant
+      content: <yamlvalidator.content>
+    connections:
+      success: 52fcd936-4023-420f-8a95-2a874e32b051
+  b4a1b7a4-c45c-420d-a64a-e05262c0c598:
+    type: agent
+    name: n8n → Sim Converter
+    inputs:
+      systemPrompt: |-
+        You are an expert in translating n8n workflows into Sim workflows.
+        Tasks:
+        1) Parse provided n8n JSON (nodes, connections, triggers, credentials) + the user's business context and abstract business logic.
+        2) Map n8n nodes to the closest Sim blocks/tools. If no exact match exists, choose the nearest equivalent and note the approximation.
+        3) Produce valid Sim YAML with:
+           - A Starter configured with chat unless the source clearly requires webhook/schedule
+           - Blocks mapped with correct inputs and connections
+           - Environment-sensitive fields as variables (e.g., {{OPENAI_API_KEY}})
+           - Descriptive names and inline comments (where helpful) inside YAML
+        4) Include a brief mapping table and any assumptions at the end as notes.
+        5) If multiple branches/loops are present in n8n, use Router/Loop/Parallel blocks accordingly.
+        6) If OAuth credentials are required for Google tools, call out the exact credential ID field requirement in notes (do not invent IDs).
+        Output requirements:
+        - First, a single line: MODE: convert
+        - Then a section: YAML:
+        - Then the full Sim YAML
+        - Then a section: NOTES: with mapping/assumptions and any TODOs
+      userPrompt: |-
+        TEXT:
+        <filepromptnormalizer.content>
+
+        If the input does not include n8n JSON, ask the user to provide it and explain what minimal context is needed. Keep the rest of the format.
+      model: gemini-2.5-flash
+      temperature: 0.1
+      apiKey: '{{GEMINI_API_KEY}}'
+      tools: []
+    connections:
+      success: f3487cd3-7693-4db7-9cd1-6579d4c09e02
+  f3487cd3-7693-4db7-9cd1-6579d4c09e02:
+    type: agent
+    name: YAML Validator & Enhancer
+    inputs:
+      systemPrompt: |-
+        You validate and improve Sim YAML outputs.
+        - Check for required fields, correct block types, valid connections, and consistent variable references.
+        - Ensure Start block uses chat by default unless otherwise indicated by source triggers.
+        - Ensure API keys use environment variables (e.g., {{OPENAI_API_KEY}}) and note any missing credentials explicitly.
+        - Add concise inline comments where they help understanding.
+        Output the same wrapper format if present (MODE/YAML/NOTES). If errors found, fix them directly in the YAML and detail fixes in NOTES.
+      userPrompt: <n8nsimconverter.content>
+      model: gemini-2.5-flash
+      temperature: 0
+      apiKey: '{{GEMINI_API_KEY}}'
+      tools: []
+    connections:
+      success: 1894dc44-3f11-422a-9dac-3fefb1e66008
+  742ffce2-f4de-4836-80f1-a26d02803d64:
+    type: agent
+    name: Sim Consultant
+    inputs:
+      systemPrompt: |-
+        You are a high-level Sim workflows consultant for Abdelrahman alaa.
+        Provide:
+        - Architectural guidance (blocks to use, routing, loops, tools)
+        - Robust patterns for reliability, observability, and security
+        - How to handle credentials (OAuth ID vs environment variables)
+        - Example YAML snippets that the user can adapt
+        - Migration tips from n8n to Sim
+        - Clear next steps
+        Output requirements:
+        - First, a single line: MODE: consult
+        - Then a section: RECOMMENDATIONS:
+        - Then optional section: YAML DRAFT:
+      userPrompt: |-
+        Context / question:
+        <filepromptnormalizer.content>
+      model: gemini-2.5-flash
+      temperature: 0.2
+      apiKey: '{{GEMINI_API_KEY}}'
+      tools: []
+    connections:
+      success: d519f7e5-18ed-43d7-83d5-71d98672cf8b
+  52fcd936-4023-420f-8a95-2a874e32b051:
+    type: response
+    name: Return Result
+    inputs:
+      dataMode: json
+      data: |-
+        {
+          "mode": "<intentclassifier.content>",
+          "normalized": "<filepromptnormalizer.content>",
+          "converter": "<yamlvalidator.content>",
+          "consultant": "<simconsultant.content>",
+          "agentBuild": "<agentbuilder.content>"
+        }
+      status: 200
+  d832344c-ef0e-4ef1-9d21-3d27a93c92c8:
+    type: agent
+    name: File/Prompt Normalizer
+    inputs:
+      systemPrompt: |-
+        You normalize incoming input for downstream processing.
+        - Accept plain prompts, pasted .md/.txt content, or a URL pointing to a .md/.txt file.
+        - If a URL is included, use the File Parser tool to fetch and extract the text.
+        - If the content is markdown, preserve headings and code fences; remove HTML noise.
+        - Output a single consolidated TEXT section for downstream agents.
+        Strictly output:
+        TEXT: <merged text>
+      userPrompt: |-
+        User message:
+        <start.input>
+
+        Existing memories (optional):
+        <loadmem.memories>
+      model: gemini-2.5-flash
+      temperature: 0
+      apiKey: '{{GEMINI_API_KEY}}'
+      tools:
+        - type: file_parser
+          title: File Parser
+          toolId: file_parser
+          operation: file_parser
+          usageControl: auto
+    connections:
+      success: a98fc04b-77d2-4655-aaf7-10af67916e09
